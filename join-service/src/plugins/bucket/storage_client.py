@@ -1,5 +1,6 @@
-from google.cloud import storage
 import os
+
+from google.cloud import storage
 
 bucket_name = os.environ.get("BUCKET_NAME")
 credentials_path = os.environ.get("CREDENTIALS_PATH")
@@ -16,7 +17,6 @@ def upload_image(task_id):
 
     destination_file_name = f"results/{task_id}.png"
 
-    # Subo el fragmento al bucket
     blob = bucket.blob(destination_file_name)
     blob.upload_from_filename(source_file_name)
 
@@ -25,9 +25,7 @@ def download_image(fragment_name):
     if not os.path.exists('tmp'):
         os.makedirs('tmp/fragments')
 
-    # Descargo el fragmento original del bucket
     blob = bucket.blob(f"post-sobel/{fragment_name}")
     blob.download_to_filename(f"tmp/fragments/{fragment_name}")
 
-    # Una vez descargado, elimina el fragmento del bucket
     blob.delete()

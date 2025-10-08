@@ -1,11 +1,10 @@
-import os
-import requests
 import imghdr
+import os
 import uuid
 
-from flask import Flask, jsonify, request, send_file
+import requests
+from flask import Flask, jsonify, request
 from storage_client import check_result
-
 
 app = Flask(__name__)
 
@@ -16,8 +15,8 @@ def status():
 
 
 @app.route("/api/result/<task_id>", methods=['GET'])
-# A este endpoint le pega el cliente para saber si su resultado ya está disponible
-def getResult(task_id):
+# Client fetchs this endpoint to know if the sobel result is ready
+def get_result(task_id):
     if request.method == 'GET':
         # TODO: Buscar en el bucket si está la imagen resultado.
         url = check_result(task_id)
@@ -30,8 +29,8 @@ def getResult(task_id):
 
 
 @app.route("/api/result/<task_id>", methods=['POST'])
-# A este endpoint le pega el join-service cuando tiene la imagen sobel final
-def storeResult(task_id):
+# This endpoint is called by the merger to store the final sobel result
+def store_result(task_id):
     if request.method == 'POST':
         image_file = request.files['image']
         image_data = image_file.read()
@@ -47,19 +46,13 @@ def storeResult(task_id):
 
 
 @app.route("/api/sobel", methods=['POST'])
-# A este endpoint le pega el cliente con la imagen original para iniciar el proceso sobel
+# This endpoint is called by the client to start the sobel process
 def sobel():
     if request.method == 'POST':
-        # Verifica si hay un archivo adjunto de imagen en la solicitud
         try:
             if 'image' in request.files:
-                # Obtén el archivo adjunto de la imagen
                 image_file = request.files['image']
-
-                # Lee los datos binarios de la imagen
                 image_data = image_file.read()
-
-                # Verifica si el archivo adjunto es realmente una imagen
                 image_type = imghdr.what(None, h=image_data)
 
                 if image_type not in ['jpeg', 'png', 'bmp', 'jpg']:
@@ -67,7 +60,6 @@ def sobel():
 
                 task_id = str(uuid.uuid4())
 
-                # Envía la imagen al splitter
                 url = os.environ.get('SPLIT_SERVICE_URL')
                 url = f"{url}/{task_id}"
 

@@ -1,12 +1,12 @@
 import json
 import threading
 import time
-import pika
 
+import pika
 from flask import Flask, jsonify
-from utils.sobel_filter import filter_image
 from plugins.rabbit_client import rabbit_connect
-from plugins.storage_client import upload_image, download_image
+from plugins.storage_client import download_image, upload_image
+from utils.sobel_filter import filter_image
 
 app = Flask(__name__)
 
@@ -28,18 +28,14 @@ def consume_tasks():
         subtask = json.loads(body)
         fragment = subtask["fragment_name"]
 
-        # Descargo fragmento original del bucket
         download_image(fragment)
         time.sleep(20)
 
-        # Filtro el fragmento original descargado
         filter_image(fragment)
         time.sleep(15)
 
-        # Subo el fragmento sobelizado al bucket
         upload_image(fragment)
 
-        # Registrar subtask en rabbitmq para join-service
         new_subtask = {
             "task_id": subtask["task_id"],
             "subtask_id": subtask["subtask_id"],
@@ -66,7 +62,6 @@ def status():
     return jsonify({"code": "200", "status": "OK", "description": "Sobel service is working..."})
 
 
-# Iniciar el consumidor al arrancar la aplicación Flask
 time.sleep(15)
 consumer_thread = threading.Thread(target=consume_tasks)
 consumer_thread.start()

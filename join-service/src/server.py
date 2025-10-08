@@ -1,14 +1,11 @@
-import io
-import os
 import json
 import threading
 import time
 
-
 from flask import Flask, jsonify
+from plugins.bucket.storage_client import download_image, upload_image
 from plugins.rabbitmq.rabbit_client import rabbit_connect
 from plugins.redis.redis_client import redis_connect
-from plugins.bucket.storage_client import download_image, upload_image
 from utils.join import join_image
 
 app = Flask(__name__)
@@ -49,7 +46,6 @@ def consume_tasks():
 
         task = r.hgetall(task_id)
 
-        # Actualiza estado de tarea. Cada completed subtask = 1 fragmento sobelizado
         task["completed_subtasks"] = int(task["completed_subtasks"]) + 1
 
         if (int(task["completed_subtasks"]) == int(task["subtasks_count"])):
@@ -59,7 +55,6 @@ def consume_tasks():
             fragments = json.loads(task["fragments"])
 
             for fragment in fragments:
-                # Descarga del bucket cada fragmento sobelizado asociado a la tarea
                 download_image(fragment)
 
             time.sleep(30)
@@ -86,7 +81,6 @@ def internal_server_error(error):
     return "Ocurrió un error interno del servidor", 500
 
 
-# Iniciar el consumidor al arrancar la aplicación Flask
 time.sleep(15)
 consumer_thread = threading.Thread(target=consume_tasks)
 consumer_thread.start()

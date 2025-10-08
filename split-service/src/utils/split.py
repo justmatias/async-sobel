@@ -1,6 +1,7 @@
-import uuid
-import cv2
 import os
+import uuid
+
+import cv2
 import numpy as np
 
 
@@ -16,7 +17,6 @@ def split_image(image, fragments_count):
     if not os.path.exists('tmp'):
         os.makedirs('tmp')
 
-    # Dividir verticalmente
     fragment_width = width // fragments_count
     for i in range(fragments_count):
         fragment = image[i * fragment_width: (i + 1) * fragment_width, :]

@@ -1,5 +1,6 @@
-from google.cloud import storage
 import os
+
+from google.cloud import storage
 
 bucket_name = os.environ.get("BUCKET_NAME")
 credentials_path = os.environ.get("CREDENTIALS_PATH")
@@ -14,6 +15,5 @@ def upload_image(fragment_name):
     source_file_name = os.path.join(os.getcwd(), "tmp", fragment_name)
     destination_file_name = f"pre-sobel/{fragment_name}"
 
-    # Subo el fragmento al bucket
     blob = bucket.blob(destination_file_name)
     blob.upload_from_filename(source_file_name)
