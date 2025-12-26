@@ -1,7 +1,0 @@
-flask
-opencv-python
-requests
-pika
-redis
-google-cloud-storage
-
