@@ -41,7 +41,7 @@ async def split(task_id: str, image: UploadFile = File(...)) -> JSONResponse:
     num_fragments = settings.FRAGMENTS_COUNT
     if num_fragments < 1 or num_fragments > 20:
         return JSONResponse(
-            content={"Bad request": "El número de fragmentos debe estar entre 1 y 20"},
+            content={"Bad request": "Number of fragments must be between 1 and 20"},
             status_code=400,
         )
 
@@ -59,7 +59,7 @@ async def split(task_id: str, image: UploadFile = File(...)) -> JSONResponse:
         if not is_valid:
             return JSONResponse(
                 content={
-                    "Bad request": "Formato de imagen no válido. Solo se permiten archivos PNG, JPG o BMP."
+                    "Bad request": "Invalid image format. Only PNG, JPG, or BMP are allowed."
                 },
                 status_code=400,
             )
@@ -69,7 +69,7 @@ async def split(task_id: str, image: UploadFile = File(...)) -> JSONResponse:
         except ValueError:
             return JSONResponse(
                 content={
-                    "Internal server error": "Ocurrió un error al procesar la imagen (decode failed)"
+                    "Internal server error": "Error processing image (decode failed)"
                 },
                 status_code=500,
             )
@@ -89,14 +89,14 @@ async def split(task_id: str, image: UploadFile = File(...)) -> JSONResponse:
         await init_task_state(task_id, subtasks, fragment_names)
 
         return JSONResponse(
-            content={"OK": "Imagen fragmentada correctamente"}, status_code=200
+            content={"OK": "Image fragmented successfully"}, status_code=200
         )
 
     except Exception as e:  # pylint: disable=broad-exception-caught
         print(f"Error: {e}")
         return JSONResponse(
             content={
-                "Internal server error": "Ocurrio un error al dividir la imagen. Reintente en unos momentos."
+                "Internal server error": "Error splitting the image. Please try again later."
             },
             status_code=500,
         )

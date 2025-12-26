@@ -40,14 +40,14 @@ async def get_result_endpoint(task_id: str) -> JSONResponse:
     if url:
         return JSONResponse(
             content={
-                "COMPLETED": f"El resultado sobel de la imagen {task_id} ya está disponible",
+                "COMPLETED": f"Sobel result for image {task_id} is available",
                 "URL": url,
             },
             status_code=200,
         )
     return JSONResponse(
         content={
-            "PENDING": f"El resultado sobel de la imagen {task_id} aún no está disponible. Vuelva en unos momentos"
+            "PENDING": f"Sobel result for image {task_id} is not yet available. Please try again later."
         },
         status_code=200,
     )
@@ -73,9 +73,7 @@ async def store_result(task_id: str, image: UploadFile = File(...)) -> JSONRespo
         f.write(image_data)
 
     return JSONResponse(
-        content={
-            "OK": f"Resultado sobel de la imagen {task_id} almacenado correctamente"
-        },
+        content={"OK": f"Sobel result for image {task_id} stored successfully"},
         status_code=200,
     )
 
@@ -105,7 +103,7 @@ async def start_sobel(image: UploadFile = File(...)) -> JSONResponse:
         if not is_valid:
             return JSONResponse(
                 content={
-                    "Bad request": "Formato de imagen no válido. Solo se permiten archivos PNG, JPG o BMP."
+                    "Bad request": "Invalid image format. Only PNG, JPG, or BMP are allowed."
                 },
                 status_code=400,
             )
@@ -123,12 +121,12 @@ async def start_sobel(image: UploadFile = File(...)) -> JSONResponse:
 
             if response.status_code == 200:
                 return JSONResponse(
-                    content={"OK": "Proceso sobel iniciado", "TASK_ID": task_id},
+                    content={"OK": "Sobel process started", "TASK_ID": task_id},
                     status_code=200,
                 )
             return JSONResponse(
                 content={
-                    "Internal server error": "Ocurrió un error al procesar la imagen. Reintente en unos momentos."
+                    "Internal server error": "An error occurred while processing the image. Please try again later."
                 },
                 status_code=500,
             )
@@ -137,7 +135,7 @@ async def start_sobel(image: UploadFile = File(...)) -> JSONResponse:
         print(f"Error: {e}")
         return JSONResponse(
             content={
-                "Internal server error": "Ocurrió un error al procesar la imagen. Reintente en unos momentos."
+                "Internal server error": "An error occurred while processing the image. Please try again later."
             },
             status_code=500,
         )

@@ -23,18 +23,18 @@ def apply_sobel(image_bytes: bytes) -> bytes:
     if image is None:
         raise ValueError("Could not decode image")
 
-    imagen_gris = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    sobel_x = cv2.Sobel(imagen_gris, cv2.CV_64F, 1, 0, ksize=5)
-    sobel_y = cv2.Sobel(imagen_gris, cv2.CV_64F, 0, 1, ksize=5)
-    magnitud = np.sqrt(sobel_x**2 + sobel_y**2)
+    gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    sobel_x = cv2.Sobel(gray_image, cv2.CV_64F, 1, 0, ksize=5)
+    sobel_y = cv2.Sobel(gray_image, cv2.CV_64F, 0, 1, ksize=5)
+    magnitude = np.sqrt(sobel_x**2 + sobel_y**2)
 
-    max_val = np.max(magnitud)
+    max_val = np.max(magnitude)
     if max_val > 0:
-        magnitud = np.uint8(255 * magnitud / max_val)
+        magnitude = np.uint8(255 * magnitude / max_val)
     else:
-        magnitud = np.uint8(magnitud)
+        magnitude = np.uint8(magnitude)
 
-    success, encoded_image = cv2.imencode(".png", magnitud)
+    success, encoded_image = cv2.imencode(".png", magnitude)
     if not success:
         raise ValueError("Could not encode image")
 
