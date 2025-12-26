@@ -1,5 +1,5 @@
-# Definimos un autoscaler regional para un grupo de instancias administrado (RMIG). 
-# El autoscaler ajustará automáticamente el tamaño del grupo de instancias basado en la utilización de la CPU, 
+# Definimos un autoscaler regional para un grupo de instancias administrado (RMIG).
+# El autoscaler ajustará automáticamente el tamaño del grupo de instancias basado en la utilización de la CPU,
 # para garantizar un rendimiento óptimo de la aplicación.
 resource "google_compute_region_autoscaler" "cras" {
 
@@ -17,4 +17,3 @@ resource "google_compute_region_autoscaler" "cras" {
     }
   }
 }
-

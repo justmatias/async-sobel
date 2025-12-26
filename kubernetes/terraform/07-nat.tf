@@ -1,5 +1,5 @@
 # https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_router_nat
-# Crea un recurso NAT que traducirá las direcciones IP de origen de la subred privada de kubernetes. 
+# Crea un recurso NAT que traducirá las direcciones IP de origen de la subred privada de kubernetes.
 resource "google_compute_router_nat" "nat" {
   name   = "nat"
   router = google_compute_router.router.name

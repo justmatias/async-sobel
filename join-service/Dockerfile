@@ -1,27 +1,22 @@
-FROM python:3.9.19-slim-bullseye
+FROM python:3.12-slim
 
-# Crear un usuario no root
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 RUN useradd -m -d /home/nonroot -s /bin/bash nonroot
 
-WORKDIR /join
+WORKDIR /app
 
-# Instalar dependencias del sistema
-RUN apt-get update && apt-get install -y libgl1-mesa-glx libglib2.0-0
+RUN apt-get update && apt-get install -y libglib2.0-0 libgl1-mesa-glx && rm -rf /var/lib/apt/lists/*
 
-# Copiar archivos y directorios
-COPY ./requirements.txt requirements.txt
-COPY ./src/server.py server.py
-COPY ./src/utils utils
-COPY ./src/plugins plugins
+COPY pyproject.toml uv.lock ./
 
-# Cambiar la propiedad de los archivos al usuario no root
-RUN chown -R nonroot:nonroot /join
+RUN uv sync --frozen --no-dev
 
-# Cambiar al usuario no root.
+COPY join_service ./join_service
+
+RUN chown -R nonroot:nonroot /app
+
 USER nonroot
 
-RUN pip install -r requirements.txt
-    
-EXPOSE 5000
-
-CMD ["python", "-m", "flask", "--app", "server", "run", "--host", "0.0.0.0"]
+# Run the application
+CMD ["uv", "run", "uvicorn", "join_service.api.app:app", "--host", "0.0.0.0", "--port", "80"]

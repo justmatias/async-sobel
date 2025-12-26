@@ -72,5 +72,3 @@ resource "google_compute_url_map" "urlmap" {
   name            = var.urlmap_name
   default_service = google_compute_backend_service.rbs.self_link
 }
-
-

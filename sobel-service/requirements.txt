@@ -1,4 +1,0 @@
-opencv-python
-flask
-google-cloud-storage
-pika

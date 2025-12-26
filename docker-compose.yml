@@ -10,6 +10,7 @@ services:
             - ./redis:/data
         networks:
             - sobel-network
+
     rabbitmq:
         container_name: rabbit
         image: rabbitmq:3.13-management
@@ -19,136 +20,108 @@ services:
             - ./rabbitmq/data:/var/lib/rabbitmq
         ports:
             - '15672:15672'
+            - '5672:5672'
         environment:
             - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
             - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
         networks:
             - sobel-network
+
     entry-server:
         container_name: entry-server
-        image: fedesin31/entry-server
+        build:
+            context: ./entry-server
         ports:
-            - '5001:5000'
+            - '9000:9000'
         environment:
-            - SPLIT_SERVICE_URL=${SPLIT_SERVICE_URL}
+            - HOST=0.0.0.0
+            - PORT=9000
+            - SPLIT_SERVICE_URL=http://split-service:9001/api/split
             - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
+            - GOOGLE_APPLICATION_CREDENTIALS=/credentials/credentials.json
         volumes:
             - ./credentials.json:/credentials/credentials.json
         networks:
             - sobel-network
+
     split-service:
-        depends_on:
-            - redis
-            - entry-server
-            - rabbitmq
         container_name: split-service
-        image: fedesin31/split-service
-        volumes:
-            - ./credentials.json:/credentials/credentials.json
+        build:
+            context: ./split-service
         ports:
-            - '5000'
+            - '9001:9001'
         environment:
             - FRAGMENTS_COUNT=${FRAGMENTS_COUNT}
             - REDIS_HOST=${REDIS_HOST}
             - REDIS_PORT=${REDIS_PORT}
             - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
+            - GOOGLE_APPLICATION_CREDENTIALS=/credentials/credentials.json
             - RABBITMQ_HOST=${RABBITMQ_HOST}
             - RABBITMQ_USER=${RABBITMQ_USER}
-            - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
+            - RABBITMQ_PASS=${RABBITMQ_PASSWORD}
+        depends_on:
+            - redis
+            - rabbitmq
+        volumes:
+            - ./credentials.json:/credentials/credentials.json
         networks:
             - sobel-network
+
     sobel-service-1:
-        depends_on:
-            - rabbitmq
         container_name: sobel-service-1
-        image: fedesin31/sobel-service
-        volumes:
-            - ./credentials.json:/credentials/credentials.json
-        ports:
-            - '5000'
+        build:
+            context: ./sobel-service
         environment:
             - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
+            - GOOGLE_APPLICATION_CREDENTIALS=/credentials/credentials.json
             - RABBITMQ_HOST=${RABBITMQ_HOST}
             - RABBITMQ_USER=${RABBITMQ_USER}
-            - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
+            - RABBITMQ_PASS=${RABBITMQ_PASSWORD}
+        depends_on:
+            - rabbitmq
+        volumes:
+            - ./credentials.json:/credentials/credentials.json
         networks:
             - sobel-network
+
     sobel-service-2:
-        depends_on:
-            - rabbitmq
         container_name: sobel-service-2
-        image: fedesin31/sobel-service
-        volumes:
-            - ./credentials.json:/credentials/credentials.json
-        ports:
-            - '5000'
+        build:
+            context: ./sobel-service
         environment:
             - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
+            - GOOGLE_APPLICATION_CREDENTIALS=/credentials/credentials.json
             - RABBITMQ_HOST=${RABBITMQ_HOST}
             - RABBITMQ_USER=${RABBITMQ_USER}
-            - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
-        networks:
-            - sobel-network
-    sobel-service-3:
+            - RABBITMQ_PASS=${RABBITMQ_PASSWORD}
         depends_on:
             - rabbitmq
-        container_name: sobel-service-3
-        image: fedesin31/sobel-service
         volumes:
             - ./credentials.json:/credentials/credentials.json
-        ports:
-            - '5000'
-        environment:
-            - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
-            - RABBITMQ_HOST=${RABBITMQ_HOST}
-            - RABBITMQ_USER=${RABBITMQ_USER}
-            - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
         networks:
             - sobel-network
+
     join-service-1:
-        depends_on:
-            - rabbitmq
-            - redis
         container_name: join-service-1
-        image: fedesin31/join-service
-        volumes:
-            - ./credentials.json:/credentials/credentials.json
+        build:
+            context: ./join-service
         ports:
-            - '5000'
+             - '9003:9003'
         environment:
             - REDIS_HOST=${REDIS_HOST}
             - REDIS_PORT=${REDIS_PORT}
             - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
+            - GOOGLE_APPLICATION_CREDENTIALS=/credentials/credentials.json
             - RABBITMQ_HOST=${RABBITMQ_HOST}
             - RABBITMQ_USER=${RABBITMQ_USER}
-            - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
-        networks:
-            - sobel-network
-    join-service-2:
+            - RABBITMQ_PASS=${RABBITMQ_PASSWORD}
         depends_on:
             - rabbitmq
             - redis
-        container_name: join-service-2
-        image: fedesin31/join-service
         volumes:
             - ./credentials.json:/credentials/credentials.json
-        ports:
-            - '5000'
-        environment:
-            - REDIS_HOST=${REDIS_HOST}
-            - REDIS_PORT=${REDIS_PORT}
-            - BUCKET_NAME=${BUCKET_NAME}
-            - CREDENTIALS_PATH=/credentials/credentials.json
-            - RABBITMQ_HOST=${RABBITMQ_HOST}
-            - RABBITMQ_USER=${RABBITMQ_USER}
-            - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
         networks:
             - sobel-network
+
 networks:
     sobel-network:
